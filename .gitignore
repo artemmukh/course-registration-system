@@ -1,0 +1,18 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+
+# Compiled binaries and object files
+*.o
+*.obj
+*.exe
+*.out
+course_reg_cli
+course_reg_tests
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp
