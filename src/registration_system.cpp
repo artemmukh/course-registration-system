@@ -9,6 +9,7 @@
  */
 
 #include "registration_system.h"
+#include <fstream>
 
 RegistrationSystem::RegistrationSystem() : courseCount(0) {
     loadDefaultCourses();
@@ -350,6 +351,84 @@ int RegistrationSystem::getStudentWaitlistedCourses(const std::string& studentId
         }
     }
     return written;
+}
+
+OperationResult RegistrationSystem::loadStudentsFromStream(std::istream& in) {
+    int loaded = 0;
+    int skipped = 0;
+    std::string line;
+
+    while (std::getline(in, line)) {
+        std::string trimmed = trimString(line);
+        if (trimmed.empty() || trimmed[0] == '#') {
+            continue; // Skip blank lines and comments
+        }
+
+        size_t commaPos = trimmed.find(',');
+        if (commaPos == std::string::npos) {
+            ++skipped;
+            continue;
+        }
+
+        std::string rawId = trimmed.substr(0, commaPos);
+        std::string rawName = trimmed.substr(commaPos + 1);
+        OperationResult res = addStudent(rawId, rawName);
+        if (res.success) {
+            ++loaded;
+        } else {
+            ++skipped;
+        }
+    }
+
+    return {true, "Loaded " + std::to_string(loaded) + " student(s) from stream" +
+                      (skipped > 0 ? " (" + std::to_string(skipped) + " duplicate/invalid line(s) skipped)." : ".")};
+}
+
+OperationResult RegistrationSystem::saveStudentsToStream(std::ostream& out) const {
+    out << "# Format: StudentID,Full Name\n";
+    int written = 0;
+    StudentNode* cur = students.getHead();
+    while (cur != nullptr) {
+        out << cur->data.id << "," << cur->data.name << "\n";
+        cur = cur->next;
+        ++written;
+    }
+    if (!out.good()) {
+        return {false, "Stream write error while saving student records."};
+    }
+    return {true, "Saved " + std::to_string(written) + " student(s) to stream."};
+}
+
+OperationResult RegistrationSystem::loadStudentsFromFile(const std::string& filePath) {
+    std::string path = trimString(filePath);
+    if (path.empty()) {
+        return {false, "File path cannot be empty."};
+    }
+
+    std::ifstream fin(path);
+    if (!fin.is_open()) {
+        return {false, "Failed to open file for reading: '" + path + "'."};
+    }
+
+    OperationResult res = loadStudentsFromStream(fin);
+    res.message = "[" + path + "] " + res.message;
+    return res;
+}
+
+OperationResult RegistrationSystem::saveStudentsToFile(const std::string& filePath) const {
+    std::string path = trimString(filePath);
+    if (path.empty()) {
+        return {false, "File path cannot be empty."};
+    }
+
+    std::ofstream fout(path);
+    if (!fout.is_open()) {
+        return {false, "Failed to open file for writing: '" + path + "'."};
+    }
+
+    OperationResult res = saveStudentsToStream(fout);
+    res.message = "[" + path + "] " + res.message;
+    return res;
 }
 
 void RegistrationSystem::clearAll() {

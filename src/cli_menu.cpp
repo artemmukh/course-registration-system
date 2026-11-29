@@ -68,6 +68,8 @@ void CliMenu::printMenu() const {
     std::cout << "   9. Search Students by Enrolled Course (Linear Search)\n";
     std::cout << "  10. Sort Students by Name or ID (Insertion / Selection / Bubble)\n";
     std::cout << "  11. Load Demo Data (7 INHA Sophomore Courses + 8 Students)\n";
+    std::cout << "  12. Load Students from File (ifstream / istream)\n";
+    std::cout << "  13. Save Students to File (ofstream / ostream)\n";
     std::cout << "   0. Exit\n";
     std::cout << "------------------------------------------------------------------------\n";
 }
@@ -331,17 +333,39 @@ void CliMenu::handleLoadDemoSeed() {
     printCoursesTable();
 }
 
+void CliMenu::handleLoadFromFile() {
+    std::string path = readLine("Enter file path [default: data/students.txt]: ");
+    if (path.empty()) {
+        path = "data/students.txt";
+    }
+    OperationResult res = sys.loadStudentsFromFile(path);
+    std::cout << (res.success ? "[OK] " : "[ERROR] ") << res.message << "\n";
+}
+
+void CliMenu::handleSaveToFile() const {
+    if (sys.getStudentCount() == 0) {
+        std::cout << "[INFO] Student list is empty; nothing to save.\n";
+        return;
+    }
+    std::string path = readLine("Enter output file path [default: data/students_saved.txt]: ");
+    if (path.empty()) {
+        path = "data/students_saved.txt";
+    }
+    OperationResult res = sys.saveStudentsToFile(path);
+    std::cout << (res.success ? "[OK] " : "[ERROR] ") << res.message << "\n";
+}
+
 void CliMenu::run() {
     printBanner();
     while (true) {
         printMenu();
         int choice = -1;
-        if (!readInt("Select an option (0-11): ", choice)) {
+        if (!readInt("Select an option (0-13): ", choice)) {
             if (std::cin.eof()) {
                 std::cout << "\nExiting...\n";
                 break;
             }
-            std::cout << "[ERROR] Invalid input. Please enter a number from 0 to 11.\n";
+            std::cout << "[ERROR] Invalid input. Please enter a number from 0 to 13.\n";
             continue;
         }
 
@@ -357,11 +381,13 @@ void CliMenu::run() {
             case 9:  handleSearchByCourse(); break;
             case 10: handleSortStudents(); break;
             case 11: handleLoadDemoSeed(); break;
+            case 12: handleLoadFromFile(); break;
+            case 13: handleSaveToFile(); break;
             case 0:
                 std::cout << "Goodbye!\n";
                 return;
             default:
-                std::cout << "[ERROR] Option out of range. Choose 0 to 11.\n";
+                std::cout << "[ERROR] Option out of range. Choose 0 to 13.\n";
                 break;
         }
     }

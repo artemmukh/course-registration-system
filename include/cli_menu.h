@@ -39,6 +39,8 @@ private:
     void handleSearchByCourse() const;
     void handleSortStudents() const;
     void handleLoadDemoSeed();
+    void handleLoadFromFile();
+    void handleSaveToFile() const;
 
 public:
     explicit CliMenu(RegistrationSystem& system);

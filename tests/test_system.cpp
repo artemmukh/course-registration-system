@@ -9,6 +9,7 @@
 
 #include "registration_system.h"
 #include <iostream>
+#include <sstream>
 #include <string>
 
 static int testsPassed = 0;
@@ -153,12 +154,52 @@ static void testStackOverflowEdgeCase() {
     CHECK(!st.isFull(), "UndoStack no longer full after pop");
 }
 
+static void testStreamAndFileIO() {
+    RegistrationSystem sys;
+
+    // Load from istream (valid, comments, blank, malformed, duplicate)
+    std::istringstream iss(
+        "# Comment line\n"
+        "\n"
+        "U2510049,Muxamedjanov Artyom\n"
+        "u2510042,Sirazetdinov Asxar\n"
+        "BAD_LINE_WITHOUT_COMMA\n"
+        "U123,Invalid ID\n"
+        "U2510049,Duplicate ID\n"
+    );
+    CHECK(sys.loadStudentsFromStream(iss).success, "Load from istream succeeds");
+    CHECK(sys.getStudentCount() == 2, "Loaded exactly 2 valid unique students from istream");
+
+    // Save to ostream and reload into a fresh system
+    std::ostringstream oss;
+    CHECK(sys.saveStudentsToStream(oss).success, "Save to ostream succeeds");
+
+    RegistrationSystem reloaded;
+    std::istringstream iss2(oss.str());
+    CHECK(reloaded.loadStudentsFromStream(iss2).success, "Reload from saved ostream succeeds");
+    CHECK(reloaded.getStudentCount() == 2, "Reloaded system has 2 students");
+    CHECK(reloaded.searchStudentById("U2510042") != nullptr, "Reloaded student U2510042 found");
+
+    // Real file load from data/students.txt + missing file error
+    RegistrationSystem fileSys;
+    CHECK(!fileSys.loadStudentsFromFile("data/does_not_exist.txt").success, "Missing file fails cleanly");
+    CHECK(fileSys.loadStudentsFromFile("data/students.txt").success, "Loading data/students.txt succeeds");
+    CHECK(fileSys.getStudentCount() == 16, "Loaded all 16 students from data/students.txt");
+
+    // Round-trip save to /tmp and reload
+    CHECK(fileSys.saveStudentsToFile("/tmp/ds_students_test_out.txt").success, "Save to file succeeds");
+    RegistrationSystem fileReload;
+    CHECK(fileReload.loadStudentsFromFile("/tmp/ds_students_test_out.txt").success, "Reload saved file succeeds");
+    CHECK(fileReload.getStudentCount() == 16, "Reloaded file has all 16 students");
+}
+
 int main() {
     testIdValidationAndStudents();
     testWaitlistFifoAndAtomicUndo();
     testCascadingDeleteAndUndoAfterDelete();
     testSearchAndSortAlgorithms();
     testStackOverflowEdgeCase();
+    testStreamAndFileIO();
 
     std::cout << "========================================\n";
     std::cout << "  Tests passed: " << testsPassed << "\n";

@@ -16,6 +16,8 @@
 #include "student.h"
 #include "student_list.h"
 #include "undo_stack.h"
+#include <istream>
+#include <ostream>
 #include <string>
 
 constexpr int MAX_COURSES = 20;
@@ -70,6 +72,12 @@ public:
     bool isStudentEnrolledAnywhere(const std::string& studentId) const;
     int getStudentEnrolledCourses(const std::string& studentId, std::string* outCodes, int maxCount) const;
     int getStudentWaitlistedCourses(const std::string& studentId, std::string* outCodes, int maxCount) const;
+
+    // File I/O via std::istream / std::ostream (backed by std::ifstream / std::ofstream)
+    OperationResult loadStudentsFromStream(std::istream& in);
+    OperationResult saveStudentsToStream(std::ostream& out) const;
+    OperationResult loadStudentsFromFile(const std::string& filePath);
+    OperationResult saveStudentsToFile(const std::string& filePath) const;
 
     // Demo Seed: resets state and loads the 7 INHA Sophomore courses + 8 sample students
     void loadDemoSeed();

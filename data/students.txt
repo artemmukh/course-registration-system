@@ -1,0 +1,18 @@
+# Format: StudentID,Full Name
+# INHA University in Tashkent (SOCIE, Section 2) — Team asxar tamaev
+U2510049,Muxamedjanov Artyom
+U2510042,Sirazetdinov Asxar
+U2510017,Vershkov Yan
+U2510025,Bazarov Akbar
+U2510101,Karimova Madina
+U2510102,Alimov Jasur
+U2510103,Tursunova Dilnoza
+U2510104,Rustamov Sardor
+U2510118,Nazarov Bekzod
+U2510124,Yusupova Sevara
+U2510135,Rakhimov Timur
+U2510142,Ismoilova Malika
+U2510156,Khodjaev Azizbek
+U2510163,Saidova Kamola
+U2510179,Mirzaev Sherzod
+U2510184,Abdullaeva Nigora
